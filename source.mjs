@@ -1,3 +1,4 @@
+import {controls,forgetApprovals} from './device.mjs';
 import * as statusView from './status.mjs';
 import {marked} from 'marked';
 import DOMPurify from 'dompurify';
@@ -15,7 +16,7 @@ function render(){
   const md=node('div','');md.innerHTML=DOMPurify.sanitize(marked.parse(active.body||'Keine Beschreibung.'),{ALLOWED_TAGS:['p','ul','ol','li','pre','code','strong','em','blockquote','h1','h2','h3','h4','br','hr','table','tr','th','td','thead','tbody'],ALLOWED_ATTR:[]});
   const src=node('details','');src.append(node('summary','Originaltext ansehen'),node('pre',active.title+'\n\n'+(active.body||'')));
   const timeline=node('section','');timeline.id='timeline';timeline.dataset.issue=active.number;
-  detail.append(back,node('small','#'+active.number+' / Issue'),h,timeline,md,src);statusView.paint();
+  detail.append(back,node('small','#'+active.number+' / Issue'),h,timeline,md,src,controls(active,token));statusView.paint();
 }
 async function load(){
   if(document.hidden)return;const id=++generation;const all=[];$('status').textContent='Aufträge werden geladen …';
@@ -23,7 +24,7 @@ async function load(){
   if(id!==generation)return;rows=all;$('key').value='';$('gate').hidden=true;$('desk').hidden=false;$('exit').hidden=false;$('status').textContent='';render();statusView.loggedIn();}
   catch(err){if(id===generation){if($('desk').hidden)reset();else statusView.loggedIn();$('status').textContent=err.message;}}
 }
-function reset(clear=true){statusView.loggedOut();generation++;token='';rows=[];selected=0;$('search').value='';$('key').value='';$('list').replaceChildren();$('detail').replaceChildren();$('desk').hidden=true;$('exit').hidden=true;$('gate').hidden=false;document.body.classList.remove('opened');if(clear)$('status').textContent='';}
+function reset(clear=true){forgetApprovals();statusView.loggedOut();generation++;token='';rows=[];selected=0;$('search').value='';$('key').value='';$('list').replaceChildren();$('detail').replaceChildren();$('desk').hidden=true;$('exit').hidden=true;$('gate').hidden=false;document.body.classList.remove('opened');if(clear)$('status').textContent='';}
 $('login').onsubmit=e=>{e.preventDefault();const value=$('key').value.trim();if(!value.startsWith('github_pat_')){$('status').textContent='Bitte einen Fine-grained Token verwenden.';return;}token=value;load();};
 $('search').oninput=render;$('refresh').onclick=load;$('exit').onclick=()=>reset();window.addEventListener('pagehide',()=>reset());
 

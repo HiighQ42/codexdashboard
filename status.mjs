@@ -39,6 +39,8 @@ export function paint(){
   const panel=document.querySelector('#timeline');
   if(!panel)return;
   const n=+panel.dataset.issue,s=records.get(n);
+  const approval=document.querySelector('.device');
+  if(approval)approval.hidden=['running','done','failed','review'].includes(phase(s));
   panel.replaceChildren(element('h3','Zeitleiste'),element('strong',label(n)));
   if(!s)return;
   panel.append(element('p','Lauf '+s.run+' · Letzte Meldung '+format(s.at)));
